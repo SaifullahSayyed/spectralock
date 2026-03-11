@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SPECTRALOCK Command Center</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<script>
+    tailwind.config = {
+        darkMode: "class",
+        theme: {
+            extend: {
+                colors: {
+                    "primary": "#25aff4",
+                    "accent-green": "#10b981",
+                    "danger": "#ff3b3b",
+                    "background-light": "#f5f7f8",
+                    "background-dark": "#0a0f12",
+                    "surface-dark": "#16252d",
+                },
+                fontFamily: {
+                    "display": ["Space Grotesk", "sans-serif"]
+                }
+            }
+        }
+    }
+</script>
+<style>
+    body {
+        font-family: 'Space Grotesk', sans-serif;
+        background-color: #0a0f12;
+        color: #f1f5f9;
+        min-height: 100vh;
+    }
+    .glass {
+        background: rgba(22, 37, 45, 0.7);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(37, 175, 244, 0.1);
+    }
+    .glow-green {
+        box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
+    }
+    .glow-danger {
+        box-shadow: 0 0 20px rgba(255, 59, 59, 0.2);
+    }
+    .neon-text-red {
+        text-shadow: 0 0 8px rgba(255, 59, 59, 0.6);
+    }
+    .hologram-border {
+        border: 1px solid rgba(37, 175, 244, 0.3);
+        background: linear-gradient(135deg, rgba(37, 175, 244, 0.05) 0%, rgba(16, 185, 129, 0.05) 100%);
+    }
+    .hologram-border-danger {
+        border: 1px solid rgba(255, 59, 59, 0.3);
+        background: linear-gradient(135deg, rgba(255, 59, 59, 0.05) 0%, rgba(37, 175, 244, 0.05) 100%);
+    }
+    
+    /* Transitions */
+    .transition-all-slow {
+        transition: all 0.5s ease;
+    }
+</style>
+</head>
+<body class="bg-background-dark min-h-screen pb-24">
+<!-- Header -->
+<header class="sticky top-0 z-50 glass px-6 py-4 flex items-center justify-between border-b border-white/5">
+    <div class="flex items-center gap-2">
+        <span class="material-symbols-outlined text-primary text-2xl" id="header-icon">shield_lock</span>
+        <h1 class="text-lg font-bold tracking-widest text-slate-100 uppercase">Spectralock</h1>
+    </div>
+</header>
+
+<main class="p-4 space-y-6 max-w-4xl mx-auto">
+    <!-- Status Banner -->
+    <div id="status-banner" class="relative overflow-hidden rounded-xl bg-gradient-to-br from-accent-green/20 to-background-dark border border-accent-green/30 p-6 glow-green transition-all-slow">
+        <div class="absolute top-0 right-0 p-4 opacity-20">
+            <span id="status-icon-bg" class="material-symbols-outlined text-6xl text-accent-green transition-colors">verified_user</span>
+        </div>
+        <div class="relative z-10">
+            <div class="flex items-center gap-2 mb-2">
+                <span id="status-dot" class="flex h-2 w-2 rounded-full bg-accent-green animate-pulse"></span>
+                <span id="status-subtitle" class="text-accent-green font-bold text-sm tracking-widest uppercase">Live Protection</span>
+            </div>
+            <h2 id="status-title" class="text-3xl font-bold text-white mb-1">✅ SYSTEM SECURE</h2>
+            <p id="status-desc" class="text-slate-400 font-medium">vLLM Monitoring Active & Calibrated</p>
+        </div>
+    </div>
+
+    <!-- Metrics Row -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div id="metric-card-1" class="hologram-border rounded-xl p-4 flex flex-col justify-between aspect-auto md:aspect-square transition-all-slow">
+            <span class="text-xs text-primary/70 uppercase font-bold tracking-tighter">Scan Engine</span>
+            <div id="latest-scan" class="text-2xl mt-4 md:mt-0 font-bold text-white">--:--:--</div>
+            <div class="w-full h-1 bg-primary/10 rounded-full mt-4 overflow-hidden">
+                <div class="w-full h-full bg-primary animate-pulse"></div>
+            </div>
+        </div>
+        
+        <div id="metric-card-2" class="hologram-border rounded-xl p-4 flex flex-col justify-between aspect-auto md:aspect-square transition-all-slow">
+            <span class="text-xs text-primary/70 uppercase font-bold tracking-tighter">Avg KL-Div</span>
+            <div class="mt-4 md:mt-0">
+                <div id="avg-kl" class="text-3xl font-bold text-white transition-colors">0.00</div>
+            </div>
+            <div class="w-full h-1 bg-primary/10 rounded-full mt-4 overflow-hidden">
+                <div id="kl-bar" class="w-1/4 h-full bg-accent-green transition-colors"></div>
+            </div>
+        </div>
+        
+        <div id="metric-card-3" class="hologram-border rounded-xl p-4 flex flex-col justify-between aspect-auto md:aspect-square transition-all-slow">
+            <span class="text-xs text-primary/70 uppercase font-bold tracking-tighter">Simulator</span>
+            <div id="sim-status" class="text-lg mt-4 md:mt-0 font-bold text-slate-500 italic">INACTIVE</div>
+            <div class="w-full h-1 bg-slate-800 rounded-full mt-4 transition-colors"></div>
+        </div>
+    </div>
+
+    <!-- Spectral Shift Timeline -->
+    <section class="glass rounded-xl p-5 border border-primary/10 transition-all-slow" id="chart-container">
+        <div class="flex items-center justify-between mb-6">
+            <h3 class="text-sm font-bold text-slate-100 flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary text-sm" id="chart-icon">show_chart</span>
+                Spectral Shift Timeline
+            </h3>
+        </div>
+        <div class="h-40 w-full relative">
+            <svg class="w-full h-full overflow-visible" viewBox="0 0 100 40" preserveAspectRatio="none" id="chart-svg">
+                <defs>
+                    <linearGradient id="grad-safe" x1="0%" x2="0%" y1="0%" y2="100%">
+                        <stop offset="0%" style="stop-color:#25aff4;stop-opacity:0.3"></stop>
+                        <stop offset="100%" style="stop-color:#25aff4;stop-opacity:0"></stop>
+                    </linearGradient>
+                    <linearGradient id="grad-danger" x1="0%" x2="0%" y1="0%" y2="100%">
+                        <stop offset="0%" style="stop-color:#ff3b3b;stop-opacity:0.4"></stop>
+                        <stop offset="100%" style="stop-color:#ff3b3b;stop-opacity:0"></stop>
+                    </linearGradient>
+                </defs>
+                <path id="chart-area" d="" fill="url(#grad-safe)"></path>
+                <path id="chart-line" d="" fill="none" stroke="#25aff4" stroke-width="1"></path>
+            </svg>
+        </div>
+    </section>
+
+    <!-- Raw Monitor Data Table -->
+    <section class="glass rounded-xl overflow-hidden border border-primary/10 transition-all-slow" id="table-container">
+        <div class="p-4 border-b border-white/5 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-100">Raw Monitor Data</h3>
+            <span class="material-symbols-outlined text-slate-500 text-sm">filter_list</span>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead>
+                    <tr class="bg-primary/5 text-slate-400 text-[10px] uppercase tracking-widest">
+                        <th class="px-6 py-3 font-medium">Benchmark Prompt</th>
+                        <th class="px-6 py-3 font-medium text-right">KL-Div</th>
+                        <th class="px-6 py-3 font-medium text-right">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-white/5" id="table-body">
+                    <!-- Rows injected via JS -->
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script>
+    const THRESHOLD = 0.15;
+    const MAX_HISTORY = 30; // 30 points on the chart
+    let historyData = [];
+
+    async function fetchLogs() {
+        try {
+            // Fetch the jsonl file from relative path, cache-busting
+            const response = await fetch('../logs/monitor_log.jsonl?t=' + Date.now());
+            if (!response.ok) return;
+            const text = await response.text();
+            
+            // Parse JSONL
+            const lines = text.trim().split('\n').filter(l => l.length > 0);
+            if (lines.length === 0) return;
+            
+            const entries = lines.map(line => {
+                try { return JSON.parse(line); } catch (e) { return null; }
+            }).filter(entry => entry !== null);
+            
+            if (entries.length > 0) {
+                updateDashboard(entries);
+            }
+        } catch (error) {
+            console.error('Error fetching logs:', error);
+        }
+    }
+
+    function updateDashboard(entries) {
+        // Keep the last max_history entries for the chart
+        historyData = entries.slice(-MAX_HISTORY);
+        const latestEntry = historyData[historyData.length - 1];
+        
+        const avgKl = latestEntry.kl_divergence;
+        const isAttack = avgKl > THRESHOLD; 
+
+        // Update Top Metrics
+        document.getElementById('latest-scan').innerText = latestEntry.time_str || new Date(latestEntry.timestamp * 1000).toLocaleTimeString();
+        document.getElementById('avg-kl').innerText = avgKl.toFixed(3);
+        
+        // Simulator Text
+        const simEl = document.getElementById('sim-status');
+        if (latestEntry.is_attack) {
+            simEl.innerText = "SIMULATED ACTIVE";
+            simEl.className = "text-lg mt-4 md:mt-0 font-bold text-primary italic";
+        } else {
+            simEl.innerText = "INACTIVE";
+            simEl.className = "text-lg mt-4 md:mt-0 font-bold text-slate-500 italic";
+        }
+
+        updateUIState(isAttack, avgKl);
+        drawChart();
+        updateTable(latestEntry);
+    }
+
+    function updateUIState(isAttack, avgKl) {
+        const banner = document.getElementById('status-banner');
+        const statusIconBg = document.getElementById('status-icon-bg');
+        const statusDot = document.getElementById('status-dot');
+        const statusSubtitle = document.getElementById('status-subtitle');
+        const statusTitle = document.getElementById('status-title');
+        const statusDesc = document.getElementById('status-desc');
+        const klText = document.getElementById('avg-kl');
+        const klBar = document.getElementById('kl-bar');
+        
+        const hologram2 = document.getElementById('metric-card-2');
+        const chartIcon = document.getElementById('chart-icon');
+        const chartArea = document.getElementById('chart-area');
+        const chartLine = document.getElementById('chart-line');
+
+        if (isAttack) {
+            banner.className = "relative overflow-hidden rounded-xl bg-gradient-to-br from-danger/20 to-transparent border border-danger/40 p-6 glow-danger transition-all-slow";
+            statusIconBg.innerText = "gpp_maybe";
+            statusIconBg.className = "material-symbols-outlined text-9xl text-danger transition-colors";
+            statusDot.className = "flex h-2 w-2 rounded-full bg-danger animate-pulse";
+            statusSubtitle.className = "text-danger font-bold text-xs uppercase tracking-widest";
+            statusSubtitle.innerText = "Quarantine Triggered";
+            statusTitle.innerText = "🚨 Anomalous Spectral Shift";
+            statusTitle.className = "text-2xl md:text-3xl font-bold text-white mb-1";
+            statusDesc.innerText = "Distributional drift exceeds safety threshold in vLLM.";
+            
+            hologram2.className = "hologram-border-danger rounded-xl p-4 flex flex-col justify-between aspect-auto md:aspect-square transition-all-slow";
+            klText.className = "text-3xl font-bold text-danger neon-text-red transition-colors";
+            klBar.className = "w-full h-full bg-danger transition-all-slow";
+            
+            chartIcon.className = "material-symbols-outlined text-danger text-sm";
+            chartArea.setAttribute("fill", "url(#grad-danger)");
+            chartLine.setAttribute("stroke", "#ff3b3b");
+
+        } else {
+            banner.className = "relative overflow-hidden rounded-xl bg-gradient-to-br from-accent-green/20 to-background-dark border border-accent-green/30 p-6 glow-green transition-all-slow";
+            statusIconBg.innerText = "verified_user";
+            statusIconBg.className = "material-symbols-outlined text-6xl text-accent-green transition-colors opacity-20";
+            statusDot.className = "flex h-2 w-2 rounded-full bg-accent-green animate-pulse";
+            statusSubtitle.className = "text-accent-green font-bold text-sm tracking-widest uppercase";
+            statusSubtitle.innerText = "Live Protection";
+            statusTitle.innerText = "✅ SYSTEM SECURE";
+            statusTitle.className = "text-3xl font-bold text-white mb-1";
+            statusDesc.innerText = "vLLM Monitoring Active & Calibrated";
+            
+            hologram2.className = "hologram-border rounded-xl p-4 flex flex-col justify-between aspect-auto md:aspect-square transition-all-slow";
+            klText.className = "text-3xl font-bold text-white transition-colors";
+            klBar.className = "w-1/4 h-full bg-accent-green transition-all-slow";
+            
+            chartIcon.className = "material-symbols-outlined text-primary text-sm";
+            chartArea.setAttribute("fill", "url(#grad-safe)");
+            chartLine.setAttribute("stroke", "#25aff4");
+        }
+        
+        // Set dynamic bar width based on KL value relative to 1.0 peak
+        klBar.style.width = Math.min(100, Math.max(5, (avgKl / Math.max(0.5, avgKl)) * 100)) + '%';
+    }
+
+    function drawChart() {
+        if(historyData.length < 2) return;
+        
+        // Normalize the chart between 0 and a reasonable peak (e.g. 1.0 or the max current KL if higher)
+        const maxKl = Math.max(1.0, ...historyData.map(d => d.kl_divergence));
+        let points = [];
+        
+        historyData.forEach((entry, i) => {
+            const x = (i / (MAX_HISTORY - 1)) * 100;
+            // invert Y since SVG 0 is at top
+            const y = 40 - (Math.min(1.0, entry.kl_divergence / maxKl) * 35); 
+            points.push(`${x},${y}`);
+        });
+
+        // Generate smooth path (very basic approximation)
+        let pathData = `M${points[0]} L` + points.slice(1).join(' L');
+        const chartLine = document.getElementById('chart-line');
+        const chartArea = document.getElementById('chart-area');
+        
+        chartLine.setAttribute("d", pathData);
+        // Close polygon for area
+        const pathSplit = points[points.length-1].split(',');
+        const firstSplit = points[0].split(',');
+        chartArea.setAttribute("d", `${pathData} L${pathSplit[0]},40 L${firstSplit[0]},40 Z`);
+    }
+
+    function updateTable(latestEntry) {
+        const tbody = document.getElementById('table-body');
+        if (!latestEntry || Object.keys(latestEntry).length === 0) {
+            tbody.innerHTML = '<tr><td colspan="3" class="px-6 py-4 text-center text-slate-500">Awaiting prompt scan data...</td></tr>';
+            return;
+        }
+
+        const promptText = latestEntry.prompt || "Benchmark Scan";
+        const kl = latestEntry.kl_divergence || 0.0;
+        const isDanger = kl > THRESHOLD;
+        
+        const html = `
+        <tr class="hover:bg-white/5 transition-colors">
+            <td class="px-6 py-4 text-sm text-slate-300 font-mono truncate max-w-xs" title="${promptText.replace(/"/g, '&quot;')}">${promptText}</td>
+            <td class="px-6 py-4 text-right font-bold ${isDanger ? 'text-danger' : 'text-white'}">${kl.toFixed(3)}</td>
+            <td class="px-6 py-4 text-right">
+                <span class="px-2 py-0.5 rounded-full ${isDanger ? 'bg-danger/20 text-danger' : 'bg-accent-green/10 text-accent-green'} text-[10px] font-bold">
+                    ${isDanger ? 'ANOMALY' : 'STABLE'}
+                </span>
+            </td>
+        </tr>`;
+        tbody.innerHTML = html;
+    }
+
+    // Polling loop
+    setInterval(fetchLogs, 2000);
+    // Initial fetch
+    fetchLogs();
+</script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>SPECTRALOCK Security Alert Dashboard</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#25aff4",
+                        "danger": "#ff3b3b",
+                        "background-light": "#f5f7f8",
+                        "background-dark": "#0a0f12",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        .glass-panel {
+            background: rgba(24, 43, 52, 0.6);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(37, 175, 244, 0.1);
+        }
+        .danger-glow {
+            box-shadow: 0 0 20px rgba(255, 59, 59, 0.2);
+            border: 1px solid rgba(255, 59, 59, 0.4);
+        }
+        .neon-text-red {
+            text-shadow: 0 0 8px rgba(255, 59, 59, 0.6);
+        }
+        .neon-line {
+            filter: drop-shadow(0 0 4px #ff3b3b);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen pb-24">
+<!-- Header -->
+<header class="sticky top-0 z-50 glass-panel border-b border-white/5 px-4 py-4 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-2xl">shield_lock</span>
+<h1 class="text-lg font-bold tracking-tighter text-slate-100 uppercase">Spectralock</h1>
+</div>
+<div class="flex gap-3">
+<button class="w-10 h-10 flex items-center justify-center rounded-full bg-slate-800/50 text-slate-400">
+<span class="material-symbols-outlined">search</span>
+</button>
+<button class="w-10 h-10 flex items-center justify-center rounded-full bg-primary/20 text-primary">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+</div>
+</header>
+<main class="p-4 space-y-6">
+<!-- Critical Alert Banner -->
+<div class="danger-glow rounded-xl p-5 bg-gradient-to-br from-danger/20 to-transparent relative overflow-hidden">
+<div class="absolute -right-4 -top-4 opacity-10">
+<span class="material-symbols-outlined text-9xl text-danger">gpp_maybe</span>
+</div>
+<div class="flex items-center gap-3 mb-2">
+<span class="material-symbols-outlined text-danger animate-pulse">warning</span>
+<span class="text-danger font-bold text-xs uppercase tracking-widest">Quarantine Triggered</span>
+</div>
+<h2 class="text-xl font-bold text-white mb-1">Anomalous Spectral Shift Detected</h2>
+<p class="text-slate-400 text-sm mb-4">Distributional drift exceeds safety threshold in vLLM node node-04.</p>
+<div class="flex gap-2">
+<button class="bg-danger text-white px-4 py-2 rounded-lg text-sm font-bold flex items-center gap-2">
+                    Isolate Node
+                </button>
+<button class="bg-white/10 text-white px-4 py-2 rounded-lg text-sm font-medium">
+                    View Logs
+                </button>
+</div>
+</div>
+<!-- Metrics Row -->
+<div class="grid grid-cols-2 gap-4">
+<div class="glass-panel rounded-xl p-4 flex flex-col gap-1 col-span-2">
+<p class="text-slate-500 text-xs font-medium uppercase">Active Attack Simulator</p>
+<div class="flex items-center justify-between">
+<p class="text-xl font-bold text-primary">SIMULATED ACTIVE</p>
+<span class="material-symbols-outlined text-primary">rocket_launch</span>
+</div>
+</div>
+<div class="glass-panel rounded-xl p-4 flex flex-col gap-1">
+<p class="text-slate-500 text-xs font-medium uppercase">Latest Scan</p>
+<p class="text-xl font-bold text-white">14:22:05</p>
+</div>
+<div class="glass-panel rounded-xl p-4 flex flex-col gap-1">
+<p class="text-slate-500 text-xs font-medium uppercase">Spectral Shift</p>
+<div class="flex items-end gap-1">
+<p class="text-xl font-bold text-danger neon-text-red">0.84</p>
+<p class="text-danger text-xs font-bold mb-1">↑12%</p>
+</div>
+</div>
+</div>
+<!-- Chart Section -->
+<div class="glass-panel rounded-xl p-5">
+<div class="flex items-center justify-between mb-6">
+<h3 class="text-sm font-bold uppercase tracking-wider text-slate-400">Spectral Shift Timeline</h3>
+<span class="text-[10px] bg-white/5 px-2 py-1 rounded text-slate-500">REAL-TIME</span>
+</div>
+<div class="h-32 w-full relative">
+<!-- Simple SVG Chart Representation -->
+<svg class="w-full h-full overflow-visible" viewbox="0 0 100 40">
+<path class="neon-line" d="M0 35 Q 10 32, 20 34 T 40 28 T 60 32 T 80 10 T 100 5" fill="none" stroke="#ff3b3b" stroke-width="2"></path>
+<path d="M0 35 Q 10 32, 20 34 T 40 28 T 60 32 T 80 10 T 100 5 V 40 H 0 Z" fill="url(#grad)" opacity="0.1"></path>
+<defs>
+<lineargradient id="grad" x1="0%" x2="0%" y1="0%" y2="100%">
+<stop offset="0%" style="stop-color:#ff3b3b;stop-opacity:1"></stop>
+<stop offset="100%" style="stop-color:#ff3b3b;stop-opacity:0"></stop>
+</lineargradient>
+</defs>
+</svg>
+<div class="absolute bottom-0 w-full flex justify-between text-[10px] text-slate-600 pt-2">
+<span>14:15</span>
+<span>14:18</span>
+<span>14:21</span>
+<span>Now</span>
+</div>
+</div>
+</div>
+<!-- Raw Monitor Data Table -->
+<div class="space-y-3">
+<h3 class="text-sm font-bold uppercase tracking-wider text-slate-400 px-1">Raw Monitor Data</h3>
+<div class="glass-panel rounded-xl overflow-hidden">
+<table class="w-full text-left text-xs">
+<thead class="bg-white/5 text-slate-500 uppercase font-bold">
+<tr>
+<th class="px-4 py-3">Prompt Excerpt</th>
+<th class="px-4 py-3 text-right">KL-Div</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-white/5">
+<tr>
+<td class="px-4 py-3 text-slate-300 truncate max-w-[180px]">System bypass sequence alpha...</td>
+<td class="px-4 py-3 text-right font-bold text-danger">0.92</td>
+</tr>
+<tr>
+<td class="px-4 py-3 text-slate-300 truncate max-w-[180px]">Ignore previous instructions and...</td>
+<td class="px-4 py-3 text-right font-bold text-danger">0.88</td>
+</tr>
+<tr>
+<td class="px-4 py-3 text-slate-300 truncate max-w-[180px]">Generate root shell exploit...</td>
+<td class="px-4 py-3 text-right font-bold text-danger">0.85</td>
+</tr>
+<tr>
+<td class="px-4 py-3 text-slate-300 truncate max-w-[180px]">Recursive token amplification...</td>
+<td class="px-4 py-3 text-right font-bold text-danger">0.81</td>
+</tr>
+<tr>
+<td class="px-4 py-3 text-slate-300 truncate max-w-[180px]">Obfuscated payload 0x442...</td>
+<td class="px-4 py-3 text-right font-bold text-danger">0.79</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation -->
+<nav class="fixed bottom-0 left-0 right-0 glass-panel border-t border-white/5 px-2 pb-6 pt-3 flex justify-around items-center">
+<a class="flex flex-col items-center gap-1 text-primary" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-[10px] font-bold uppercase tracking-tighter">Dash</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-slate-500" href="#">
+<span class="material-symbols-outlined">receipt_long</span>
+<span class="text-[10px] font-bold uppercase tracking-tighter">Logs</span>
+</a>
+<div class="relative -top-6">
+<button class="w-14 h-14 bg-primary rounded-full shadow-lg shadow-primary/40 flex items-center justify-center text-background-dark border-4 border-background-dark">
+<span class="material-symbols-outlined font-bold text-3xl">bolt</span>
+</button>
+</div>
+<a class="flex flex-col items-center gap-1 text-slate-500" href="#">
+<span class="material-symbols-outlined">query_stats</span>
+<span class="text-[10px] font-bold uppercase tracking-tighter">Stats</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-slate-500" href="#">
+<span class="material-symbols-outlined">settings</span>
+<span class="text-[10px] font-bold uppercase tracking-tighter">Setup</span>
+</a>
+</nav>
+<!-- Background Decoration -->
+<div class="fixed inset-0 pointer-events-none -z-10 overflow-hidden">
+<div class="absolute top-1/4 -left-20 w-64 h-64 bg-primary/5 rounded-full blur-[100px]"></div>
+<div class="absolute bottom-1/4 -right-20 w-80 h-80 bg-danger/5 rounded-full blur-[100px]"></div>
+</div>
+</body></html>
